@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone CU - Panel de Recargas</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060912;
+  --bg2: #0d1220;
+  --bg3: #111827;
+  --card: #141c2e;
+  --card2: #1a2340;
+  --border: #1f2d4a;
+  --border2: #2a3d60;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --glow: 0 0 20px rgba(0,229,255,0.3);
+  --glow2: 0 0 20px rgba(124,58,237,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 20%, rgba(0,229,255,0.04) 0%, transparent 50%),radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.04) 0%, transparent 50%);pointer-events:none;z-index:0;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* AUTH SCREEN */
+#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-box{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:40px 36px;width:100%;max-width:400px;position:relative;overflow:hidden;}
+.auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo h1{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-logo p{color:var(--text3);font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:8px;padding:3px;margin-bottom:24px;}
+.auth-tab{flex:1;padding:8px;text-align:center;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;color:var(--text3);transition:all 0.2s;}
+.auth-tab.active{background:var(--card2);color:var(--accent);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:0.78rem;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.form-group input,.form-group select{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group select option{background:var(--bg2);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:8px;padding:13px;color:#fff;font-family:'Orbitron',monospace;font-size:0.85rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;margin-top:4px;}
+.btn-primary:hover{opacity:0.9;box-shadow:var(--glow);}
+.demo-hint{background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.15);border-radius:8px;padding:12px;margin-top:16px;font-size:0.78rem;color:var(--text2);}
+.demo-hint strong{color:var(--accent);}
+.demo-accounts{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.demo-acc{display:flex;justify-content:space-between;font-size:0.75rem;}
+.demo-acc span:last-child{color:var(--text3);}
+
+/* MAIN APP */
+#app{display:none;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.menu-btn{background:none;border:1px solid var(--border2);border-radius:7px;padding:7px 10px;color:var(--text2);cursor:pointer;font-size:1rem;transition:all 0.2s;}
+.menu-btn:hover{border-color:var(--accent);color:var(--accent);}
+.topbar-logo{font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.balance-chip{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:0.82rem;display:flex;align-items:center;gap:6px;}
+.balance-chip span:first-child{color:var(--text3);}
+.balance-chip strong{color:var(--accent3);font-family:'Orbitron',monospace;font-size:0.8rem;}
+.user-chip{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:5px 12px 5px 6px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;}
+.user-name{font-size:0.82rem;font-weight:600;}
+.role-badge{font-size:0.65rem;padding:2px 7px;border-radius:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.role-user{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.3);}
+.role-admin{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+.role-reseller{background:rgba(245,158,11,0.15);color:var(--accent3);border:1px solid rgba(245,158,11,0.3);}
+
+/* LAYOUT */
+.app-layout{display:flex;min-height:calc(100vh - 60px);}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);flex-shrink:0;transition:transform 0.3s;overflow-y:auto;}
+.sidebar.collapsed{transform:translateX(-240px);position:absolute;z-index:50;height:calc(100vh - 60px);}
+.sidebar-section{padding:16px 12px 8px;}
+.sidebar-label{font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:2px;padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:500;color:var(--text2);transition:all 0.15s;margin-bottom:2px;border:1px solid transparent;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:var(--card);color:var(--accent);border-color:var(--border2);}
+.nav-item .icon{font-size:1rem;width:20px;text-align:center;}
+.nav-item .badge{margin-left:auto;background:var(--accent2);color:#fff;font-size:0.65rem;padding:1px 6px;border-radius:10px;font-weight:700;}
+.main-content{flex:1;padding:24px;overflow-y:auto;max-width:100%;}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px;}
+.page-header h2{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;color:var(--text);}
+.page-header p{color:var(--text3);font-size:0.85rem;margin-top:4px;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card.cyan::after{background:var(--accent);}
+.stat-card.purple::after{background:var(--accent2);}
+.stat-card.gold::after{background:var(--accent3);}
+.stat-card.green::after{background:var(--green);}
+.stat-icon{font-size:1.6rem;margin-bottom:10px;}
+.stat-val{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;margin-bottom:2px;}
+.stat-card.cyan .stat-val{color:var(--accent);}
+.stat-card.purple .stat-val{color:var(--accent2);}
+.stat-card.gold .stat-val{color:var(--accent3);}
+.stat-card.green .stat-val{color:var(--green);}
+.stat-label{font-size:0.75rem;color:var(--text3);}
+
+/* GAME CARDS */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px;}
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.game-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
+.game-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,255,0.1);}
+.game-card:hover::before{opacity:1;}
+.game-emoji{font-size:2.4rem;margin-bottom:10px;display:block;}
+.game-name{font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:4px;}
+.game-tag{font-size:0.7rem;color:var(--text3);}
+.game-card .hot-badge{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:0.6rem;font-weight:700;padding:2px 6px;border-radius:10px;text-transform:uppercase;}
+
+/* RECHARGE PANEL */
+.recharge-panel{display:grid;grid-template-columns:1fr 360px;gap:20px;}
+@media(max-width:900px){.recharge-panel{grid-template-columns:1fr;}}
+.services-list{display:flex;flex-direction:column;gap:10px;}
+.service-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.15s;}
+.service-item:hover,.service-item.selected{border-color:var(--accent);background:var(--card2);}
+.service-item.selected{box-shadow:0 0 12px rgba(0,229,255,0.1);}
+.service-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.service-item.selected .service-radio{border-color:var(--accent);background:var(--accent);}
+.service-item.selected .service-radio::after{content:'';width:6px;height:6px;border-radius:50%;background:#000;}
+.service-info{flex:1;}
+.service-name{font-size:0.88rem;font-weight:600;color:var(--text);}
+.service-desc{font-size:0.75rem;color:var(--text3);margin-top:2px;}
+.service-price{text-align:right;}
+.service-price .price{font-family:'Orbitron',monospace;font-size:0.95rem;font-weight:700;color:var(--accent3);}
+.service-price .currency{font-size:0.7rem;color:var(--text3);}
+.discount-badge{background:rgba(16,185,129,0.15);color:var(--green);border-radius:6px;padding:1px 6px;font-size:0.65rem;font-weight:700;margin-top:2px;display:inline-block;}
+
+/* ORDER FORM */
+.order-form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;height:fit-content;position:sticky;top:80px;}
+.order-form h3{font-family:'Orbitron',monospace;font-size:0.95rem;font-weight:700;margin-bottom:18px;color:var(--accent);}
+.order-summary{background:var(--bg2);border-radius:8px;padding:14px;margin-bottom:16px;}
+.order-row{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:8px;}
+.order-row:last-child{margin-bottom:0;border-top:1px solid var(--border);padding-top:8px;font-weight:700;}
+.order-row span:first-child{color:var(--text3);}
+.order-row span:last-child{color:var(--text);}
+.order-row.total span:last-child{color:var(--accent3);font-family:'Orbitron',monospace;}
+.payment-methods{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.payment-opt{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.15s;}
+.payment-opt:hover,.payment-opt.selected{border-color:var(--accent2);}
+.payment-opt.selected{background:rgba(124,58,237,0.08);}
+.payment-icon{font-size:1.2rem;}
+.payment-info{flex:1;}
+.payment-name{font-size:0.85rem;font-weight:600;}
+.payment-sub{font-size:0.72rem;color:var(--text3);}
+.payment-check{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);transition:all 0.15s;}
+.payment-opt.selected .payment-check{border-color:var(--accent2);background:var(--accent2);}
+
+/* TABLES */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-header h3{font-size:0.9rem;font-weight:700;color:var(--text);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg2);}
+th{padding:10px 16px;text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+td{padding:12px 16px;font-size:0.84rem;border-bottom:1px solid var(--border);color:var(--text2);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;}
+.status-pending{background:rgba(245,158,11,0.15);color:var(--accent3);}
+.status-completed{background:rgba(16,185,129,0.15);color:var(--green);}
+.status-failed{background:rgba(239,68,68,0.15);color:var(--red);}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:7px;font-family:'Exo 2',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;border:none;transition:all 0.15s;}
+.btn-cyan{background:var(--accent);color:#000;}
+.btn-cyan:hover{opacity:0.85;box-shadow:var(--glow);}
+.btn-purple{background:var(--accent2);color:#fff;}
+.btn-purple:hover{opacity:0.85;box-shadow:var(--glow2);}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+.btn-sm{padding:5px 11px;font-size:0.75rem;}
+
+/* SEARCH & FILTERS */
+.filters-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.search-input{background:var(--card);border:1px solid var(--border2);border-radius:8px;padding:9px 14px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.85rem;outline:none;flex:1;min-width:180px;}
+.search-input:focus{border-color:var(--accent);}
+.filter-select{background:var(--card);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.82rem;outline:none;cursor:pointer;}
+.filter-select option{background:var(--bg2);}
+
+/* DEPOSIT */
+.deposit-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;}
+.deposit-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.deposit-card:hover,.deposit-card.selected{border-color:var(--accent);box-shadow:0 4px 20px rgba(0,229,255,0.08);}
+.deposit-card .d-icon{font-size:2rem;margin-bottom:10px;}
+.deposit-card .d-name{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+.deposit-card .d-sub{font-size:0.75rem;color:var(--text3);}
+.deposit-form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;max-width:480px;}
+.deposit-form h3{font-size:0.9rem;font-weight:700;margin-bottom:16px;color:var(--accent);}
+.info-box{background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);border-radius:8px;padding:12px;margin-bottom:14px;font-size:0.8rem;color:var(--text2);}
+.info-box strong{color:var(--accent);}
+
+/* ADMIN PANELS */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px;}
+.admin-action-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s;}
+.admin-action-card:hover{border-color:var(--accent2);box-shadow:0 4px 20px rgba(124,58,237,0.1);}
+.admin-action-card .a-icon{font-size:1.8rem;margin-bottom:10px;}
+.admin-action-card .a-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;}
+.admin-action-card .a-sub{font-size:0.75rem;color:var(--text3);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:440px;position:relative;}
+.modal h3{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;margin-bottom:20px;color:var(--accent);}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text3);font-size:1.1rem;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--green);border-radius:10px;padding:14px 18px;z-index:9999;display:none;align-items:center;gap:10px;font-size:0.85rem;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.toast.show{display:flex;animation:slideIn 0.3s ease;}
+.toast.error{border-color:var(--red);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* API CONFIG */
+.api-config{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px;}
+.api-config h3{font-size:0.88rem;font-weight:700;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.api-status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;background:rgba(245,158,11,0.15);color:var(--accent3);}
+.api-status.connected{background:rgba(16,185,129,0.15);color:var(--green);}
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px 14px;font-family:monospace;font-size:0.78rem;color:var(--text2);margin-top:8px;overflow-x:auto;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{position:fixed;top:60px;left:0;height:calc(100vh - 60px);z-index:200;transform:translateX(-240px);}
+  .sidebar.open{transform:translateX(0);}
+  .main-content{padding:16px;}
+  .balance-chip{display:none;}
+  .games-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.page.active{animation:fadeIn 0.25s ease;}
+.pulse{animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>⚡ GAMEZONE</h1>
+      <p>Panel de Recargas · Cuba</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Iniciar Sesión</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Registrarse</div>
+    </div>
+    <div id="login-form">
+      <div class="form-group">
+        <label>Usuario o Email</label>
+        <input type="text" id="login-user" placeholder="tu@email.com" value="admin">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">ENTRAR AL PANEL</button>
+      <div class="demo-hint">
+        <strong>Cuentas demo:</strong>
+        <div class="demo-accounts">
+          <div class="demo-acc"><span>admin / admin123</span><span>Admin</span></div>
+          <div class="demo-acc"><span>reseller / res123</span><span>Revendedor</span></div>
+          <div class="demo-acc"><span>user / user123</span><span>Usuario</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="register-form" style="display:none;">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-name" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Código de referido (opcional)</label>
+        <input type="text" id="reg-ref" placeholder="REF-XXXX">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">CREAR CUENTA</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-logo">⚡ GAMEZONE CU</div>
+    </div>
+    <div class="topbar-right">
+      <div class="balance-chip">
+        <span>Saldo</span>
+        <strong id="top-balance">0.00</strong>
+        <span style="color:var(--text3);font-size:0.75rem;">CUP</span>
+      </div>
+      <div class="user-chip" onclick="showPage('perfil')">
+        <div class="user-avatar" id="user-avatar-top">U</div>
+        <div>
+          <div class="user-name" id="user-name-top">Usuario</div>
+          <div class="role-badge role-user" id="user-role-badge">User</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <!-- USER NAV -->
+      <div class="sidebar-section" id="nav-user">
+        <div class="sidebar-label">Principal</div>
+        <div class="nav-item active" onclick="showPage('inicio')">
+          <span class="icon">🏠</span> Inicio
+        </div>
+        <div class="nav-item" onclick="showPage('recargar')">
+          <span class="icon">⚡</span> Recargar
+        </div>
+        <div class="nav-item" onclick="showPage('mis-pedidos')">
+          <span class="icon">📋</span> Mis Pedidos
+          <span class="badge" id="badge-pedidos">0</span>
+        </div>
+        <div class="nav-item" onclick="showPage('depositar')">
+          <span class="icon">💳</span> Depositar
+        </div>
+        <div class="nav-item" onclick="showPage('referidos')">
+          <span class="icon">👥</span> Referidos
+        </div>
+        <div class="nav-item" onclick="showPage('perfil')">
+          <span class="icon">⚙️</span> Mi Cuenta
+        </div>
+      </div>
+
+      <!-- RESELLER NAV -->
+      <div class="sidebar-section" id="nav-reseller" style="display:none;">
+        <div class="sidebar-label">Revendedor</div>
+        <div class="nav-item" onclick="showPage('res-dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('res-clientes')">
+          <span class="icon">👤</span> Mis Clientes
+        </div>
+        <div class="nav-item" onclick="showPage('res-pedidos')">
+          <span class="icon">📦</span> Pedidos
+        </div>
+        <div class="nav-item" onclick="showPage('res-comisiones')">
+          <span class="icon">💰</span> Comisiones
+        </div>
+      </div>
+
+      <!-- ADMIN NAV -->
+      <div class="sidebar-section" id="nav-admin" style="display:none;">
+        <div class="sidebar-label">Administrador</div>
+        <div class="nav-item" onclick="showPage('admin-dashboard')">
+          <span class="icon">🎛️</span> Panel Admin
+        </div>
+        <div class="nav-item" onclick="showPage('admin-usuarios')">
+          <span class="icon">👥</span> Usuarios
+        </div>
+        <div class="nav-item" onclick="showPage('admin-pedidos')">
+          <span class="icon">📦</span> Todos Pedidos
+        </div>
+        <div class="nav-item" onclick="showPage('admin-depositos')">
+          <span class="icon">💵</span> Depósitos
+        </div>
+        <div class="nav-item" onclick="showPage('admin-api')">
+          <span class="icon">🔌</span> Config API
+        </div>
+        <div class="nav-item" onclick="showPage('admin-juegos')">
+          <span class="icon">🎮</span> Juegos/Servicios
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="nav-item" onclick="doLogout()">
+          <span class="icon">🚪</span> Cerrar Sesión
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="main-content">
+
+      <!-- PAGE: INICIO -->
+      <div class="page active" id="page-inicio">
+        <div class="page-header">
+          <h2 id="welcome-msg">¡Bienvenido! 👾</h2>
+          <p>Panel de recargas de videojuegos</p>
+        </div>
+        <div class="stats-grid" id="user-stats">
+          <div class="stat-card cyan">
+            <div class="stat-icon">💰</div>
+            <div class="stat-val" id="stat-balance">0.00</div>
+            <div class="stat-label">Saldo CUP</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">📦</div>
+            <div class="stat-val" id="stat-orders">0</div>
+            <div class="stat-label">Pedidos Totales</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon">✅</div>
+            <div class="stat-val" id="stat-completed">0</div>
+            <div class="stat-label">Completados</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">👥</div>
+            <div class="stat-val" id="stat-refs">0</div>
+            <div class="stat-label">Referidos</div>
+          </div>
+        </div>
+        <div class="page-header" style="margin-bottom:14px;">
+          <h2 style="font-size:1rem;">🎮 Juegos Disponibles</h2>
+        </div>
+        <div class="games-grid" id="games-grid">
+          <!-- generated by JS -->
+        </div>
+        <div class="page-header" style="margin-bottom:14px;">
+          <h2 style="font-size:1rem;">📋 Últimos Pedidos</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Juego</th><th>Servicio</th><th>Precio</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody id="recent-orders-tbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px;">Sin pedidos aún</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: RECARGAR -->
+      <div class="page" id="page-recargar">
+        <div class="page-header">
+          <h2>⚡ Recargar</h2>
+          <p>Selecciona tu juego y servicio</p>
+        </div>
+        <div class="games-grid" id="game-selector" style="margin-bottom:20px;">
+          <!-- generated by JS -->
+        </div>
+        <div id="service-section" style="display:none;">
+          <div class="page-header" style="margin-bottom:14px;">
+            <h2 style="font-size:1rem;" id="selected-game-title">Servicios</h2>
+          </div>
+          <div class="recharge-panel">
+            <div>
+              <div class="form-group" style="margin-bottom:14px;">
+                <label>ID del jugador</label>
+                <input class="search-input" type="text" id="player-id" placeholder="Ej: 123456789">
+              </div>
+              <div class="services-list" id="services-list">
+                <!-- generated by JS -->
+              </div>
+            </div>
+            <div class="order-form">
+              <h3>🛒 Resumen del Pedido</h3>
+              <div class="order-summary">
+                <div class="order-row"><span>Juego</span><span id="sum-game">—</span></div>
+                <div class="order-row"><span>Servicio</span><span id="sum-service">—</span></div>
+                <div class="order-row"><span>ID Jugador</span><span id="sum-id">—</span></div>
+                <div class="order-row total"><span>Total</span><span id="sum-total">0.00 CUP</span></div>
+              </div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Método de Pago</div>
+              <div class="payment-methods">
+                <div class="payment-opt selected" onclick="selectPayment(this,'credits')">
+                  <span class="payment-icon">💳</span>
+                  <div class="payment-info">
+                    <div class="payment-name">Créditos del Panel</div>
+                    <div class="payment-sub" id="pay-balance-show">Saldo: 0.00 CUP</div>
+                  </div>
+                  <div class="payment-check"></div>
+                </div>
+                <div class="payment-opt" onclick="selectPayment(this,'transfermovil')">
+                  <span class="payment-icon">📱</span>
+                  <div class="payment-info">
+                    <div class="payment-name">Transfermóvil</div>
+                    <div class="payment-sub">Pago directo</div>
+                  </div>
+                  <div class="payment-check"></div>
+                </div>
+                <div class="payment-opt" onclick="selectPayment(this,'enzona')">
+                  <span class="payment-icon">🏦</span>
+                  <div class="payment-info">
+                    <div class="payment-name">EnZona</div>
+                    <div class="payment-sub">Pago directo</div>
+                  </div>
+                  <div class="payment-check"></div>
+                </div>
+                <div class="payment-opt" onclick="selectPayment(this,'saldomovil')">
+                  <span class="payment-icon">📶</span>
+                  <div class="payment-info">
+                    <div class="payment-name">Saldo Móvil</div>
+                    <div class="payment-sub">ETECSA</div>
+                  </div>
+                  <div class="payment-check"></div>
+                </div>
+              </div>
+              <button class="btn btn-cyan" style="width:100%;font-family:'Orbitron',monospace;font-size:0.8rem;padding:13px;" onclick="placeOrder()">CONFIRMAR PEDIDO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: MIS PEDIDOS -->
+      <div class="page" id="page-mis-pedidos">
+        <div class="page-header">
+          <h2>📋 Mis Pedidos</h2>
+          <p>Historial completo de recargas</p>
+        </div>
+        <div class="filters-bar">
+          <input class="search-input" type="text" placeholder="Buscar por ID o juego...">
+          <select class="filter-select">
+            <option>Todos los estados</option>
+            <option>Completado</option>
+            <option>Pendiente</option>
+            <option>Fallido</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Juego</th><th>Servicio</th><th>ID Jugador</th><th>Precio</th><th>Pago</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody id="my-orders-tbody">
+              <tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px;">Sin pedidos aún</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: DEPOSITAR -->
+      <div class="page" id="page-depositar">
+        <div class="page-header">
+          <h2>💳 Depositar Saldo</h2>
+          <p>Añade créditos a tu cuenta</p>
+        </div>
+        <div class="deposit-methods">
+          <div class="deposit-card selected" onclick="selectDeposit(this,'transfermovil')">
+            <div class="d-icon">📱</div>
+            <div class="d-name">Transfermóvil</div>
+            <div class="d-sub">Transferencia bancaria</div>
+          </div>
+          <div class="deposit-card" onclick="selectDeposit(this,'enzona')">
+            <div class="d-icon">🏦</div>
+            <div class="d-name">EnZona</div>
+            <div class="d-sub">Pago en línea</div>
+          </div>
+          <div class="deposit-card" onclick="selectDeposit(this,'saldomovil')">
+            <div class="d-icon">📶</div>
+            <div class="d-name">Saldo Móvil</div>
+            <div class="d-sub">ETECSA</div>
+          </div>
+        </div>
+        <div class="deposit-form">
+          <h3 id="deposit-method-title">📱 Transfermóvil</h3>
+          <div class="info-box" id="deposit-info-box">
+            Envía el pago a: <strong>+53 5XXX XXXX</strong><br>
+            Concepto: <strong>TU USUARIO + GAMEZONE</strong><br>
+            Mínimo: <strong>50 CUP</strong>
+          </div>
+          <div class="form-group">
+            <label>Monto a depositar (CUP)</label>
+            <input class="search-input" type="number" id="deposit-amount" placeholder="Ej: 500" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label>Número desde el que pagó</label>
+            <input class="search-input" type="text" id="deposit-phone" placeholder="+53 5XXX XXXX" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label>Captura / Comprobante (URL o descripción)</label>
+            <input class="search-input" type="text" id="deposit-proof" placeholder="URL de la captura o descripción" style="width:100%;">
+          </div>
+          <button class="btn btn-cyan" onclick="submitDeposit()">ENVIAR SOLICITUD</button>
+        </div>
+        <div style="margin-top:24px;">
+          <div class="page-header" style="margin-bottom:14px;"><h2 style="font-size:1rem;">Mis Depósitos</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Método</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr></thead>
+              <tbody id="deposits-tbody">
+                <tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px;">Sin depósitos</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: REFERIDOS -->
+      <div class="page" id="page-referidos">
+        <div class="page-header">
+          <h2>👥 Programa de Referidos</h2>
+          <p>Gana créditos invitando amigos</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card green">
+            <div class="stat-icon">👥</div>
+            <div class="stat-val" id="ref-count">0</div>
+            <div class="stat-label">Referidos Activos</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-icon">💰</div>
+            <div class="stat-val" id="ref-earned">0.00</div>
+            <div class="stat-label">Ganado CUP</div>
+          </div>
+          <div class="stat-card cyan">
+            <div class="stat-icon">📊</div>
+            <div class="stat-val">5%</div>
+            <div class="stat-label">Comisión por pedido</div>
+          </div>
+        </div>
+        <div class="deposit-form" style="max-width:100%;">
+          <h3>🔗 Tu Enlace de Referido</h3>
+          <div class="info-box">
+            Comparte tu enlace y gana <strong>5% de comisión</strong> por cada recarga que hagan tus referidos.<br><br>
+            <strong id="ref-link">https://gamezone.cu/ref/XXXXXX</strong>
+          </div>
+          <button class="btn btn-cyan" onclick="copyRefLink()">📋 Copiar Enlace</button>
+        </div>
+      </div>
+
+      <!-- PAGE: PERFIL -->
+      <div class="page" id="page-perfil">
+        <div class="page-header">
+          <h2>⚙️ Mi Cuenta</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px;">
+          <div class="deposit-form" style="max-width:100%;">
+            <h3>Datos Personales</h3>
+            <div class="form-group">
+              <label>Nombre</label>
+              <input class="search-input" type="text" id="profile-name" style="width:100%;">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input class="search-input" type="email" id="profile-email" style="width:100%;">
+            </div>
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input class="search-input" type="text" id="profile-phone" placeholder="+53 5XXX XXXX" style="width:100%;">
+            </div>
+            <button class="btn btn-cyan btn-sm" onclick="saveProfile()">Guardar Cambios</button>
+          </div>
+          <div class="deposit-form" style="max-width:100%;">
+            <h3>Cambiar Contraseña</h3>
+            <div class="form-group">
+              <label>Contraseña Actual</label>
+              <input class="search-input" type="password" style="width:100%;">
+            </div>
+            <div class="form-group">
+              <label>Nueva Contraseña</label>
+              <input class="search-input" type="password" style="width:100%;">
+            </div>
+            <div class="form-group">
+              <label>Confirmar Nueva</label>
+              <input class="search-input" type="password" style="width:100%;">
+            </div>
+            <button class="btn btn-ghost btn-sm">Actualizar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: REVENDEDOR DASHBOARD -->
+      <div class="page" id="page-res-dashboard">
+        <div class="page-header">
+          <h2>📊 Dashboard Revendedor</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card cyan"><div class="stat-icon">💰</div><div class="stat-val">2,450</div><div class="stat-label">CUP Facturado</div></div>
+          <div class="stat-card green"><div class="stat-icon">📦</div><div class="stat-val">47</div><div class="stat-label">Pedidos del Mes</div></div>
+          <div class="stat-card gold"><div class="stat-icon">💵</div><div class="stat-val">122.50</div><div class="stat-label">Comisiones CUP</div></div>
+          <div class="stat-card purple"><div class="stat-icon">👤</div><div class="stat-val">12</div><div class="stat-label">Clientes</div></div>
+        </div>
+        <div class="info-box">⚡ Como revendedor obtienes <strong>precios especiales</strong> y <strong>10% de comisión</strong> sobre cada pedido de tus clientes.</div>
+      </div>
+
+      <!-- PAGE: REVENDEDOR CLIENTES -->
+      <div class="page" id="page-res-clientes">
+        <div class="page-header">
+          <h2>👤 Mis Clientes</h2>
+        </div>
+        <div class="filters-bar">
+          <input class="search-input" type="text" placeholder="Buscar cliente...">
+          <button class="btn btn-cyan btn-sm" onclick="openModal('modal-add-client')">+ Agregar Cliente</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Usuario</th><th>Email</th><th>Pedidos</th><th>Gastado</th><th>Desde</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>carlos_gamer</td><td>carlos@mail.com</td><td>14</td>
+                <td style="color:var(--accent3)">680 CUP</td><td>Ene 2025</td>
+                <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>maria99</td><td>maria@mail.com</td><td>8</td>
+                <td style="color:var(--accent3)">320 CUP</td><td>Feb 2025</td>
+                <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: REVENDEDOR PEDIDOS -->
+      <div class="page" id="page-res-pedidos">
+        <div class="page-header"><h2>📦 Pedidos de Clientes</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Cliente</th><th>Juego</th><th>Servicio</th><th>Precio</th><th>Comisión</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>#1041</td><td>carlos_gamer</td><td>Free Fire</td><td>100 Diamantes</td><td>120 CUP</td><td style="color:var(--green)">12 CUP</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Completado</span></td></tr>
+              <tr><td>#1038</td><td>maria99</td><td>WICO Live</td><td>88 Monedas</td><td>80 CUP</td><td style="color:var(--green)">8 CUP</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Completado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: COMISIONES -->
+      <div class="page" id="page-res-comisiones">
+        <div class="page-header"><h2>💰 Mis Comisiones</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card gold"><div class="stat-icon">💵</div><div class="stat-val">122.50</div><div class="stat-label">Total Ganado CUP</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">100.00</div><div class="stat-label">Disponible CUP</div></div>
+          <div class="stat-card cyan"><div class="stat-icon">⏳</div><div class="stat-val">22.50</div><div class="stat-label">En Proceso CUP</div></div>
+        </div>
+        <button class="btn btn-cyan" style="margin-bottom:20px;" onclick="showToast('✅ Solicitud de retiro enviada')">Solicitar Retiro</button>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Comisión</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>2025-04-01</td><td>#1041</td><td>carlos_gamer</td><td style="color:var(--green)">+12.00 CUP</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Pagado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DASHBOARD -->
+      <div class="page" id="page-admin-dashboard">
+        <div class="page-header">
+          <h2>🎛️ Panel Administrador</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card cyan"><div class="stat-icon">👥</div><div class="stat-val">156</div><div class="stat-label">Usuarios Totales</div></div>
+          <div class="stat-card purple"><div class="stat-icon">📦</div><div class="stat-val">1,247</div><div class="stat-label">Pedidos Totales</div></div>
+          <div class="stat-card gold"><div class="stat-icon">💰</div><div class="stat-val">48,230</div><div class="stat-label">CUP Procesado</div></div>
+          <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-val">98.2%</div><div class="stat-label">Tasa de Éxito</div></div>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-action-card" onclick="showPage('admin-usuarios')">
+            <div class="a-icon">👥</div>
+            <div class="a-title">Gestionar Usuarios</div>
+            <div class="a-sub">156 usuarios registrados</div>
+          </div>
+          <div class="admin-action-card" onclick="showPage('admin-pedidos')">
+            <div class="a-icon">📦</div>
+            <div class="a-title">Ver Pedidos</div>
+            <div class="a-sub">12 pedidos pendientes</div>
+          </div>
+          <div class="admin-action-card" onclick="showPage('admin-depositos')">
+            <div class="a-icon">💵</div>
+            <div class="a-title">Depósitos Pendientes</div>
+            <div class="a-sub">5 por aprobar</div>
+          </div>
+          <div class="admin-action-card" onclick="showPage('admin-api')">
+            <div class="a-icon">🔌</div>
+            <div class="a-title">Configurar API</div>
+            <div class="a-sub">Play Zone · StudioWebzy</div>
+          </div>
+          <div class="admin-action-card" onclick="showPage('admin-juegos')">
+            <div class="a-icon">🎮</div>
+            <div class="a-title">Juegos & Servicios</div>
+            <div class="a-sub">8 juegos activos</div>
+          </div>
+          <div class="admin-action-card" onclick="openModal('modal-broadcast')">
+            <div class="a-icon">📢</div>
+            <div class="a-title">Notificación Masiva</div>
+            <div class="a-sub">Avisar a todos los usuarios</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN USUARIOS -->
+      <div class="page" id="page-admin-usuarios">
+        <div class="page-header"><h2>👥 Gestión de Usuarios</h2></div>
+        <div class="filters-bar">
+          <input class="search-input" type="text" placeholder="Buscar usuario...">
+          <select class="filter-select"><option>Todos los roles</option><option>Usuario</option><option>Revendedor</option><option>Admin</option></select>
+          <button class="btn btn-cyan btn-sm" onclick="openModal('modal-add-user')">+ Nuevo Usuario</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Usuario</th><th>Email</th><th>Rol</th><th>Saldo</th><th>Pedidos</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="admin-users-tbody">
+              <tr><td>#001</td><td>admin</td><td>admin@gamezone.cu</td><td><span class="role-badge role-admin">Admin</span></td><td style="color:var(--accent3)">∞</td><td>—</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Activo</span></td><td><button class="btn btn-ghost btn-sm">Editar</button></td></tr>
+              <tr><td>#002</td><td>reseller</td><td>reseller@mail.com</td><td><span class="role-badge role-reseller">Reseller</span></td><td style="color:var(--accent3)">850 CUP</td><td>47</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Activo</span></td><td><button class="btn btn-ghost btn-sm">Editar</button></td></tr>
+              <tr><td>#003</td><td>user1</td><td>user@mail.com</td><td><span class="role-badge role-user">User</span></td><td style="color:var(--accent3)">120 CUP</td><td>8</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Activo</span></td><td><button class="btn btn-ghost btn-sm">Editar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN PEDIDOS -->
+      <div class="page" id="page-admin-pedidos">
+        <div class="page-header"><h2>📦 Todos los Pedidos</h2></div>
+        <div class="filters-bar">
+          <input class="search-input" type="text" placeholder="Buscar pedido...">
+          <select class="filter-select"><option>Todos</option><option>Pendiente</option><option>Completado</option><option>Fallido</option></select>
+          <select class="filter-select"><option>Todos los juegos</option><option>Free Fire</option><option>WICO Live</option><option>Mobile Legends</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Usuario</th><th>Juego</th><th>Servicio</th><th>ID Jugador</th><th>Precio</th><th>Pago</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody id="all-orders-tbody">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN DEPOSITOS -->
+      <div class="page" id="page-admin-depositos">
+        <div class="page-header"><h2>💵 Solicitudes de Depósito</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Usuario</th><th>Método</th><th>Monto</th><th>Comprobante</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody id="admin-deposits-tbody">
+              <tr><td>#D001</td><td>user1</td><td>Transfermóvil</td><td style="color:var(--accent3)">500 CUP</td><td>+53 5123 4567</td><td><span class="status-badge status-pending"><span class="status-dot"></span>Pendiente</span></td>
+              <td style="display:flex;gap:6px;padding:12px 16px;">
+                <button class="btn btn-cyan btn-sm" onclick="approveDeposit(this,'#D001',500)">✓ Aprobar</button>
+                <button class="btn btn-danger btn-sm" onclick="showToast('❌ Depósito rechazado','error')">✗ Rechazar</button>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN API CONFIG -->
+      <div class="page" id="page-admin-api">
+        <div class="page-header">
+          <h2>🔌 Configuración API</h2>
+          <p>Integración con Play Zone · StudioWebzy</p>
+        </div>
+        <div class="api-config">
+          <h3>Estado de la API <span class="api-status" id="api-status-badge">⚠ No Configurada</span></h3>
+          <div class="form-group" style="margin-top:14px;">
+            <label>URL Base de la API</label>
+            <input class="search-input" type="text" id="api-url" value="https://playszone.studiowebzy.com/api/" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label>Public Key</label>
+            <input class="search-input" type="text" id="api-pubkey" placeholder="YOUR_PUBLIC_KEY" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label>Secret Key</label>
+            <input class="search-input" type="password" id="api-seckey" placeholder="YOUR_SECRET_KEY" style="width:100%;">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="btn btn-cyan" onclick="testApiConnection()">🔍 Probar Conexión</button>
+            <button class="btn btn-ghost" onclick="saveApiConfig()">💾 Guardar</button>
+          </div>
+          <div class="code-block" style="margin-top:16px;">
+// Endpoint para generar Bearer Token:<br>
+POST https://playszone.studiowebzy.com/api/generate/authorization-token<br>
+Headers: PublicKey: YOUR_PUBLIC_KEY | SecretKey: YOUR_SECRET_KEY<br><br>
+// Luego usar en cada request:<br>
+Authorization: Bearer YOUR_BEARER_TOKEN
+          </div>
+        </div>
+        <div class="api-config">
+          <h3>Sincronización de Servicios</h3>
+          <p style="color:var(--text3);font-size:0.85rem;margin-bottom:14px;">Importa automáticamente los servicios disponibles desde Play Zone.</p>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-purple" onclick="syncServices()">🔄 Sincronizar Servicios</button>
+            <button class="btn btn-ghost" onclick="syncServices()">📋 Ver Servicios API</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: ADMIN JUEGOS -->
+      <div class="page" id="page-admin-juegos">
+        <div class="page-header">
+          <h2>🎮 Juegos & Servicios</h2>
+        </div>
+        <div class="filters-bar">
+          <button class="btn btn-cyan btn-sm" onclick="openModal('modal-add-game')">+ Agregar Juego</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('admin-api')">🔌 Sincronizar desde API</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Emoji</th><th>Juego</th><th>Servicios</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="games-table-tbody">
+              <!-- populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-layout -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-user">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-user')">✕</button>
+    <h3>➕ Nuevo Usuario</h3>
+    <div class="form-group"><label>Nombre</label><input class="search-input" type="text" placeholder="Nombre completo" style="width:100%;"></div>
+    <div class="form-group"><label>Email</label><input class="search-input" type="email" placeholder="email@ejemplo.com" style="width:100%;"></div>
+    <div class="form-group"><label>Rol</label><select class="filter-select" style="width:100%;"><option>Usuario</option><option>Revendedor</option><option>Admin</option></select></div>
+    <div class="form-group"><label>Saldo Inicial (CUP)</label><input class="search-input" type="number" placeholder="0" style="width:100%;"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-add-user')">Cancelar</button><button class="btn btn-cyan" onclick="closeModal('modal-add-user');showToast('✅ Usuario creado')">Crear</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-client">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-client')">✕</button>
+    <h3>👤 Agregar Cliente</h3>
+    <div class="form-group"><label>Nombre</label><input class="search-input" type="text" style="width:100%;"></div>
+    <div class="form-group"><label>Teléfono / Email</label><input class="search-input" type="text" style="width:100%;"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-add-client')">Cancelar</button><button class="btn btn-cyan" onclick="closeModal('modal-add-client');showToast('✅ Cliente agregado')">Agregar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-game">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-game')">✕</button>
+    <h3>🎮 Agregar Juego</h3>
+    <div class="form-group"><label>Nombre del Juego</label><input class="search-input" type="text" style="width:100%;"></div>
+    <div class="form-group"><label>Emoji / Ícono</label><input class="search-input" type="text" placeholder="🎮" style="width:100%;"></div>
+    <div class="form-group"><label>ID en la API (service_id)</label><input class="search-input" type="text" placeholder="1" style="width:100%;"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-add-game')">Cancelar</button><button class="btn btn-cyan" onclick="closeModal('modal-add-game');showToast('✅ Juego agregado')">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-broadcast">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-broadcast')">✕</button>
+    <h3>📢 Notificación Masiva</h3>
+    <div class="form-group"><label>Mensaje</label><input class="search-input" type="text" placeholder="Ej: ¡Promoción especial esta semana!" style="width:100%;"></div>
+    <div class="form-group"><label>Destinatarios</label><select class="filter-select" style="width:100%;"><option>Todos los usuarios</option><option>Solo Revendedores</option><option>Solo Usuarios</option></select></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-broadcast')">Cancelar</button><button class="btn btn-purple" onclick="closeModal('modal-broadcast');showToast('📢 Notificación enviada a todos')">Enviar</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm-order">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-confirm-order')">✕</button>
+    <h3>✅ Confirmar Pedido</h3>
+    <div class="order-summary" id="confirm-summary" style="margin-bottom:0;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm-order')">Cancelar</button>
+      <button class="btn btn-cyan" onclick="finalizeOrder()">CONFIRMAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Operación exitosa</span>
+</div>
+
+<script>
+// ===== DATA =====
+var GAMES = [
+  {id:1, name:'Free Fire', emoji:'🔥', tag:'Garena', hot:true, apiId:'free-fire'},
+  {id:2, name:'WICO Live', emoji:'🎵', tag:'Social Live', hot:false, apiId:'wico-live'},
+  {id:3, name:'Mobile Legends', emoji:'⚔️', tag:'Moonton', hot:true, apiId:'ml-bang-bang'},
+  {id:4, name:'Clash of Clans', emoji:'🏰', tag:'Supercell', hot:false, apiId:'coc'},
+  {id:5, name:'PUBG Mobile', emoji:'🎯', tag:'Krafton', hot:false, apiId:'pubg-mobile'},
+  {id:6, name:'Roblox', emoji:'🟥', tag:'Roblox Corp', hot:false, apiId:'roblox'},
+  {id:7, name:'League of Legends', emoji:'⚡', tag:'Riot Games', hot:false, apiId:'lol'},
+  {id:8, name:'Honor of Kings', emoji:'👑', tag:'Level Infinite', hot:false, apiId:'hok'}
+];
+
+var SERVICES = {
+  1: [
+    {id:101, name:'100 Diamantes', desc:'Para Free Fire', price:120, originalPrice:130, apiId:1},
+    {id:102, name:'310 Diamantes', desc:'Paquete medio', price:340, originalPrice:370, apiId:2},
+    {id:103, name:'520 Diamantes', desc:'Paquete grande', price:560, originalPrice:610, apiId:3},
+    {id:104, name:'1060 Diamantes', desc:'Mejor valor', price:1100, originalPrice:1200, apiId:4},
+    {id:105, name:'Pase de élite', desc:'Temporada completa', price:200, originalPrice:220, apiId:5}
+  ],
+  2: [
+    {id:201, name:'88 Monedas WICO', desc:'Pack básico', price:80, originalPrice:90, apiId:6},
+    {id:202, name:'198 Monedas WICO', desc:'Pack popular', price:170, originalPrice:190, apiId:7},
+    {id:203, name:'528 Monedas WICO', desc:'Pack grande', price:440, originalPrice:490, apiId:8}
+  ],
+  3: [
+    {id:301, name:'86 Diamonds', desc:'Mobile Legends', price:95, originalPrice:105, apiId:9},
+    {id:302, name:'172 Diamonds', desc:'Mobile Legends', price:185, originalPrice:205, apiId:10},
+    {id:303, name:'257 Diamonds', desc:'Mobile Legends', price:275, originalPrice:300, apiId:11}
+  ],
+  4: [
+    {id:401, name:'80 Gemas', desc:'Clash of Clans', price:90, originalPrice:100, apiId:12},
+    {id:402, name:'500 Gemas', desc:'Clash of Clans', price:520, originalPrice:580, apiId:13}
+  ],
+  5: [
+    {id:501, name:'60 UC', desc:'PUBG Mobile', price:110, originalPrice:120, apiId:14},
+    {id:502, name:'325 UC', desc:'PUBG Mobile', price:550, originalPrice:610, apiId:15}
+  ],
+  6: [{id:601, name:'800 Robux', desc:'Roblox', price:250, originalPrice:280, apiId:16}],
+  7: [{id:701, name:'1380 RP', desc:'League of Legends', price:380, originalPrice:420, apiId:17}],
+  8: [{id:801, name:'648 Tokens', desc:'Honor of Kings', price:300, originalPrice:330, apiId:18}]
+};
+
+var DEMO_ACCOUNTS = {
+  'admin': {pass:'admin123', role:'admin', name:'Administrador', balance:99999, orders:[], deposits:[], refs:0, refEarned:0},
+  'reseller': {pass:'res123', role:'reseller', name:'Revendedor Demo', balance:850, orders:[], deposits:[], refs:5, refEarned:122.50},
+  'user': {pass:'user123', role:'user', name:'Usuario Demo', balance:120, orders:[], deposits:[], refs:2, refEarned:12.50}
+};
+
+// API CONFIG (stored in localStorage)
+var API_CONFIG = JSON.parse(localStorage.getItem('gz_api_config') || '{"url":"https://playszone.studiowebzy.com/api/","pubkey":"","seckey":"","token":""}');
+
+var currentUser = null;
+var selectedGame = null;
+var selectedService = null;
+var selectedPayment = 'credits';
+var selectedDepositMethod = 'transfermovil';
+
+// ===== AUTH =====
+function switchAuthTab(tab) {
+  var tabs = document.querySelectorAll('.auth-tab');
+  tabs[0].classList.toggle('active', tab === 'login');
+  tabs[1].classList.toggle('active', tab === 'register');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function doLogin() {
+  var u = document.getElementById('login-user').value.trim();
+  var p = document.getElementById('login-pass').value;
+  var acc = DEMO_ACCOUNTS[u];
+  if (!acc || acc.pass !== p) { showToast('❌ Credenciales incorrectas', 'error'); return; }
+  currentUser = Object.assign({}, acc, {username: u});
+  initApp();
+}
+
+function doRegister() {
+  var name = document.getElementById('reg-name').value.trim();
+  var email = document.getElementById('reg-email').value.trim();
+  var pass = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { showToast('❌ Completa todos los campos', 'error'); return; }
+  var username = email.split('@')[0];
+  DEMO_ACCOUNTS[username] = {pass:pass, role:'user', name:name, balance:0, orders:[], deposits:[], refs:0, refEarned:0};
+  currentUser = Object.assign({}, DEMO_ACCOUNTS[username], {username: username});
+  initApp();
+  showToast('✅ Cuenta creada con éxito');
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  // Set user info
+  var r = currentUser.role;
+  document.getElementById('user-name-top').textContent = currentUser.username;
+  document.getElementById('user-avatar-top').textContent = currentUser.name.charAt(0).toUpperCase();
+  var badge = document.getElementById('user-role-badge');
+  badge.textContent = r === 'admin' ? 'Admin' : r === 'reseller' ? 'Reseller' : 'User';
+  badge.className = 'role-badge ' + (r === 'admin' ? 'role-admin' : r === 'reseller' ? 'role-reseller' : 'role-user');
+  document.getElementById('welcome-msg').textContent = '¡Hola, ' + currentUser.name + '! 👾';
+  document.getElementById('profile-name').value = currentUser.name;
+  document.getElementById('profile-email').value = currentUser.username + '@gamezone.cu';
+  document.getElementById('ref-link').textContent = 'https://gamezone.cu/ref/' + currentUser.username.toUpperCase();
+  // Role nav
+  document.getElementById('nav-reseller').style.display = (r === 'reseller' || r === 'admin') ? 'block' : 'none';
+  document.getElementById('nav-admin').style.display = r === 'admin' ? 'block' : 'none';
+  updateUI();
+  buildGamesGrid();
+  buildGamesTable();
+  showPage('inicio');
+}
+
+function updateUI() {
+  var bal = currentUser.balance;
+  document.getElementById('top-balance').textContent = bal.toFixed(2);
+  document.getElementById('stat-balance').textContent = bal.toFixed(2);
+  document.getElementById('stat-orders').textContent = currentUser.orders.length;
+  var completed = currentUser.orders.filter(function(o){ return o.status === 'completed'; }).length;
+  document.getElementById('stat-completed').textContent = completed;
+  document.getElementById('stat-refs').textContent = currentUser.refs;
+  document.getElementById('pay-balance-show').textContent = 'Saldo: ' + bal.toFixed(2) + ' CUP';
+  document.getElementById('ref-count').textContent = currentUser.refs;
+  document.getElementById('ref-earned').textContent = currentUser.refEarned.toFixed(2);
+  document.getElementById('badge-pedidos').textContent = currentUser.orders.length;
+  renderMyOrders();
+  renderRecentOrders();
+  renderDeposits();
+  renderAllOrders();
+}
+
+// ===== NAVIGATION =====
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  var pg = document.getElementById('page-' + pageId);
+  if (pg) pg.classList.add('active');
+  // Close sidebar on mobile
+  if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  var s = document.getElementById('sidebar');
+  if (window.innerWidth < 768) {
+    s.classList.toggle('open');
+  } else {
+    s.classList.toggle('collapsed');
+    document.getElementById('main-content').style.marginLeft = s.classList.contains('collapsed') ? '0' : '';
+  }
+}
+
+// ===== GAMES GRID =====
+function buildGamesGrid() {
+  var html = '';
+  GAMES.forEach(function(g) {
+    html += '<div class="game-card" onclick="selectGame(' + g.id + ')">';
+    if (g.hot) html += '<div class="hot-badge">🔥 Hot</div>';
+    html += '<span class="game-emoji">' + g.emoji + '</span>';
+    html += '<div class="game-name">' + g.name + '</div>';
+    html += '<div class="game-tag">' + g.tag + '</div>';
+    html += '</div>';
+  });
+  var grids = ['games-grid', 'game-selector'];
+  grids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+
+function selectGame(gameId) {
+  selectedGame = GAMES.find(function(g){ return g.id === gameId; });
+  selectedService = null;
+  showPage('recargar');
+  document.getElementById('service-section').style.display = 'block';
+  document.getElementById('selected-game-title').textContent = selectedGame.emoji + ' ' + selectedGame.name + ' — Servicios disponibles';
+  buildServicesList();
+  updateOrderSummary();
+}
+
+function buildServicesList() {
+  var services = SERVICES[selectedGame.id] || [];
+  var html = '';
+  services.forEach(function(s) {
+    var disc = Math.round((1 - s.price / s.originalPrice) * 100);
+    html += '<div class="service-item" onclick="selectService(this,' + s.id + ')">';
+    html += '<div class="service-radio"></div>';
+    html += '<div class="service-info"><div class="service-name">' + s.name + '</div>';
+    html += '<div class="service-desc">' + s.desc + '</div></div>';
+    html += '<div class="service-price">';
+    html += '<div class="price">' + s.price + '</div><div class="currency">CUP</div>';
+    html += '<div class="discount-badge">-' + disc + '%</div>';
+    html += '</div></div>';
+  });
+  document.getElementById('services-list').innerHTML = html;
+}
+
+function selectService(el, serviceId) {
+  document.querySelectorAll('.service-item').forEach(function(i){ i.classList.remove('selected'); });
+  el.classList.add('selected');
+  var services = SERVICES[selectedGame.id] || [];
+  selectedService = services.find(function(s){ return s.id === serviceId; });
+  updateOrderSummary();
+}
+
+function updateOrderSummary() {
+  document.getElementById('sum-game').textContent = selectedGame ? selectedGame.name : '—';
+  document.getElementById('sum-service').textContent = selectedService ? selectedService.name : '—';
+  document.getElementById('sum-id').textContent = document.getElementById('player-id').value || '—';
+  document.getElementById('sum-total').textContent = selectedService ? selectedService.price + '.00 CUP' : '0.00 CUP';
+}
+
+function selectPayment(el, method) {
+  document.querySelectorAll('.payment-opt').forEach(function(o){ o.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedPayment = method;
+}
+
+function placeOrder() {
+  if (!selectedService) { showToast('❌ Selecciona un servicio', 'error'); return; }
+  var playerId = document.getElementById('player-id').value.trim();
+  if (!playerId) { showToast('❌ Ingresa tu ID de jugador', 'error'); return; }
+  // Show confirm modal
+  var html = '<div class="order-row"><span>Juego</span><span>' + selectedGame.name + '</span></div>';
+  html += '<div class="order-row"><span>Servicio</span><span>' + selectedService.name + '</span></div>';
+  html += '<div class="order-row"><span>ID Jugador</span><span>' + playerId + '</span></div>';
+  html += '<div class="order-row"><span>Pago</span><span>' + selectedPayment + '</span></div>';
+  html += '<div class="order-row total"><span>Total</span><span>' + selectedService.price + '.00 CUP</span></div>';
+  document.getElementById('confirm-summary').innerHTML = html;
+  openModal('modal-confirm-order');
+}
+
+function finalizeOrder() {
+  closeModal('modal-confirm-order');
+  var playerId = document.getElementById('player-id').value.trim();
+  if (selectedPayment === 'credits') {
+    if (currentUser.balance < selectedService.price) {
+      showToast('❌ Saldo insuficiente. Deposita primero.', 'error'); return;
+    }
+    currentUser.balance -= selectedService.price;
+  }
+  var order = {
+    id: '#' + (1000 + currentUser.orders.length + 1),
+    game: selectedGame.name,
+    service: selectedService.name,
+    playerId: playerId,
+    price: selectedService.price,
+    payment: selectedPayment,
+    status: 'completed',
+    date: new Date().toLocaleDateString('es-CU')
+  };
+  currentUser.orders.unshift(order);
+  updateUI();
+  showToast('✅ ¡Recarga procesada exitosamente!');
+  document.getElementById('player-id').value = '';
+  selectedService = null;
+  document.querySelectorAll('.service-item').forEach(function(i){ i.classList.remove('selected'); });
+  updateOrderSummary();
+}
+
+// ===== RENDER TABLES =====
+function renderMyOrders() {
+  var tbody = document.getElementById('my-orders-tbody');
+  if (!tbody) return;
+  if (currentUser.orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px;">Sin pedidos aún</td></tr>';
+    return;
+  }
+  tbody.innerHTML = currentUser.orders.map(function(o){
+    return '<tr><td style="color:var(--accent)">' + o.id + '</td><td>' + o.game + '</td><td>' + o.service + '</td><td style="color:var(--text3)">' + o.playerId + '</td><td style="color:var(--accent3)">' + o.price + ' CUP</td><td>' + o.payment + '</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Completado</span></td><td>' + o.date + '</td></tr>';
+  }).join('');
+}
+
+function renderRecentOrders() {
+  var tbody = document.getElementById('recent-orders-tbody');
+  if (!tbody) return;
+  if (currentUser.orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px;">Sin pedidos aún</td></tr>';
+    return;
+  }
+  tbody.innerHTML = currentUser.orders.slice(0,5).map(function(o){
+    return '<tr><td style="color:var(--accent)">' + o.id + '</td><td>' + o.game + '</td><td>' + o.service + '</td><td style="color:var(--accent3)">' + o.price + ' CUP</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Completado</span></td><td>' + o.date + '</td></tr>';
+  }).join('');
+}
+
+function renderDeposits() {
+  var tbody = document.getElementById('deposits-tbody');
+  if (!tbody) return;
+  if (!currentUser.deposits || currentUser.deposits.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px;">Sin depósitos</td></tr>';
+    return;
+  }
+  tbody.innerHTML = currentUser.deposits.map(function(d){
+    var sc = d.status === 'approved' ? 'status-completed' : d.status === 'pending' ? 'status-pending' : 'status-failed';
+    var sl = d.status === 'approved' ? 'Aprobado' : d.status === 'pending' ? 'Pendiente' : 'Rechazado';
+    return '<tr><td style="color:var(--accent)">' + d.id + '</td><td>' + d.method + '</td><td style="color:var(--accent3)">' + d.amount + ' CUP</td><td><span class="status-badge ' + sc + '"><span class="status-dot"></span>' + sl + '</span></td><td>' + d.date + '</td></tr>';
+  }).join('');
+}
+
+function renderAllOrders() {
+  var tbody = document.getElementById('all-orders-tbody');
+  if (!tbody) return;
+  // Gather all orders from demo accounts
+  var allOrders = [];
+  Object.keys(DEMO_ACCOUNTS).forEach(function(u){
+    DEMO_ACCOUNTS[u].orders.forEach(function(o){
+      allOrders.push(Object.assign({},o,{user:u}));
+    });
+  });
+  if (currentUser && currentUser.orders) {
+    currentUser.orders.forEach(function(o){
+      allOrders.push(Object.assign({},o,{user:currentUser.username}));
+    });
+  }
+  if (allOrders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:24px;">Sin pedidos</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allOrders.slice(0,20).map(function(o){
+    return '<tr><td style="color:var(--accent)">' + o.id + '</td><td>' + o.user + '</td><td>' + o.game + '</td><td>' + o.service + '</td><td style="color:var(--text3)">' + o.playerId + '</td><td style="color:var(--accent3)">' + o.price + ' CUP</td><td>' + o.payment + '</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Completado</span></td><td><button class="btn btn-ghost btn-sm">Ver</button></td></tr>';
+  }).join('');
+}
+
+function buildGamesTable() {
+  var tbody = document.getElementById('games-table-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = GAMES.map(function(g){
+    var count = (SERVICES[g.id] || []).length;
+    return '<tr><td style="font-size:1.4rem">' + g.emoji + '</td><td style="font-weight:700">' + g.name + '</td><td>' + count + ' servicios</td><td><span class="status-badge status-completed"><span class="status-dot"></span>Activo</span></td><td style="display:flex;gap:6px;padding:12px 16px;"><button class="btn btn-ghost btn-sm">Editar</button><button class="btn btn-danger btn-sm">Pausar</button></td></tr>';
+  }).join('');
+}
+
+// ===== DEPOSIT =====
+function selectDeposit(el, method) {
+  document.querySelectorAll('.deposit-card').forEach(function(c){ c.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedDepositMethod = method;
+  var titles = {transfermovil:'📱 Transfermóvil', enzona:'🏦 EnZona', saldomovil:'📶 Saldo Móvil'};
+  var infos = {
+    transfermovil:'Envía el pago a: <strong>+53 5XXX XXXX</strong><br>Concepto: <strong>TU USUARIO + GAMEZONE</strong><br>Mínimo: <strong>50 CUP</strong>',
+    enzona:'Paga en EnZona a: <strong>@gamezone_cu</strong><br>Concepto: <strong>TU USUARIO</strong><br>Mínimo: <strong>50 CUP</strong>',
+    saldomovil:'Transfiere saldo a: <strong>+53 5XXX XXXX</strong><br>Concepto SMS: <strong>TU USUARIO</strong><br>Mínimo: <strong>20 CUP</strong>'
+  };
+  document.getElementById('deposit-method-title').textContent = titles[method];
+  document.getElementById('deposit-info-box').innerHTML = infos[method];
+}
+
+function submitDeposit() {
+  var amount = parseFloat(document.getElementById('deposit-amount').value);
+  if (!amount || amount < 20) { showToast('❌ Monto mínimo 20 CUP', 'error'); return; }
+  var deposit = {
+    id: '#DEP' + (100 + (currentUser.deposits ? currentUser.deposits.length : 0) + 1),
+    method: selectedDepositMethod,
+    amount: amount,
+    status: 'pending',
+    date: new Date().toLocaleDateString('es-CU')
+  };
+  if (!currentUser.deposits) currentUser.deposits = [];
+  currentUser.deposits.unshift(deposit);
+  document.getElementById('deposit-amount').value = '';
+  document.getElementById('deposit-phone').value = '';
+  document.getElementById('deposit-proof').value = '';
+  renderDeposits();
+  showToast('✅ Solicitud enviada. Espera la aprobación del admin.');
+}
+
+function approveDeposit(btn, id, amount) {
+  btn.closest('tr').querySelector('.status-badge').className = 'status-badge status-completed';
+  btn.closest('tr').querySelector('.status-dot').style.background = 'var(--green)';
+  btn.closest('tr').querySelector('td:nth-child(6)').innerHTML = '<span class="status-badge status-completed"><span class="status-dot"></span>Aprobado</span>';
+  btn.closest('tr').querySelector('td:last-child').innerHTML = '<span style="color:var(--text3);font-size:0.75rem;">—</span>';
+  showToast('✅ Depósito de ' + amount + ' CUP aprobado');
+}
+
+// ===== REFERRAL =====
+function copyRefLink() {
+  var link = document.getElementById('ref-link').textContent;
+  navigator.clipboard.writeText(link).then(function(){
+    showToast('✅ Enlace copiado al portapapeles');
+  }).catch(function(){
+    showToast('📋 Copia: ' + link);
+  });
+}
+
+// ===== PROFILE =====
+function saveProfile() {
+  currentUser.name = document.getElementById('profile-name').value;
+  showToast('✅ Perfil actualizado');
+}
+
+// ===== API CONFIG =====
+function saveApiConfig() {
+  API_CONFIG.url = document.getElementById('api-url').value;
+  API_CONFIG.pubkey = document.getElementById('api-pubkey').value;
+  API_CONFIG.seckey = document.getElementById('api-seckey').value;
+  localStorage.setItem('gz_api_config', JSON.stringify(API_CONFIG));
+  showToast('✅ Configuración guardada');
+}
+
+function testApiConnection() {
+  var pubkey = document.getElementById('api-pubkey').value;
+  var seckey = document.getElementById('api-seckey').value;
+  if (!pubkey || !seckey) { showToast('❌ Ingresa Public Key y Secret Key', 'error'); return; }
+  showToast('⏳ Conectando con Play Zone API...');
+  // Real API call would go here:
+  // fetch(API_CONFIG.url + 'generate/authorization-token', {
+  //   method: 'POST',
+  //   headers: {'Content-Type':'application/json','PublicKey':pubkey,'SecretKey':seckey}
+  // }).then(r=>r.json()).then(data => {
+  //   API_CONFIG.token = data.token;
+  //   document.getElementById('api-status-badge').textContent = '✅ Conectada';
+  //   document.getElementById('api-status-badge').className = 'api-status connected';
+  //   showToast('✅ API conectada exitosamente');
+  // }).catch(() => showToast('❌ Error de conexión', 'error'));
+  setTimeout(function(){
+    showToast('⚠ Demo mode: Agrega tus claves reales para conectar la API');
+  }, 1200);
+}
+
+function syncServices() {
+  showToast('🔄 Demo: En producción sincronizaría servicios desde Play Zone API');
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ===== TOAST =====
+var toastTimer = null;
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast show' + (type === 'error' ? ' error' : '');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click', function(e){
+    if (e.target === o) o.classList.remove('open');
+  });
+});
+
+// Load saved API config into fields on page load
+window.addEventListener('load', function(){
+  if (document.getElementById('api-url')) {
+    document.getElementById('api-url').value = API_CONFIG.url || 'https://playszone.studiowebzy.com/api/';
+    document.getElementById('api-pubkey').value = API_CONFIG.pubkey || '';
+    document.getElementById('api-seckey').value = API_CONFIG.seckey || '';
+    if (API_CONFIG.token) {
+      document.getElementById('api-status-badge').textContent = '✅ Conectada';
+      document.getElementById('api-status-badge').className = 'api-status connected';
+    }
+  }
+});
+</script>
+</body>
+</html>
